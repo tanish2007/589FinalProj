@@ -1,0 +1,224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\graphicspath{{figures/}{../figures/}}
+
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\title{\textbf{CS 589 Final Project}\\[2pt] \large Experiments and Analyses}
+\author{Names of the three students}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Experiments and Analyses}
+
+All results use \textbf{stratified 10-fold cross-validation}: each algorithm is trained on 9 folds and tested on the remaining fold, 10 times, and we report the average accuracy and F1-score. All algorithms use the same folds. For F1, the positive class is Osmancik (Rice) and label~1 (Credit).
+
+\subsection{Rice Grains Dataset}
+
+\textbf{Algorithms.} We tested a Random Forest and a Neural Network. The Rice data has only 7 numeric features and many instances (3810). A Random Forest is a good fit because it is robust and hard to overfit. A neural network can learn smooth boundaries between the two grain types.
+
+\textbf{Random Forest.} We tried 14 settings: 7 values of \emph{ntree} and 2 values of the maximum tree depth (5 and 15). The best setting is max depth 5 with ntree = 20 (accuracy 0.9276, F1 0.9367).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+ntree & Accuracy & F1-Score \\ \hline
+1 & 0.9199 & 0.9299 \\ \hline
+5 & 0.9220 & 0.9318 \\ \hline
+10 & 0.9262 & 0.9354 \\ \hline
+20 & 0.9276 & 0.9367 \\ \hline
+30 & 0.9257 & 0.9353 \\ \hline
+40 & 0.9265 & 0.9359 \\ \hline
+50 & 0.9260 & 0.9354 \\ \hline
+\end{tabular}
+\caption{Random Forest on Rice, max depth 5.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+ntree & Accuracy & F1-Score \\ \hline
+1 & 0.8866 & 0.8992 \\ \hline
+5 & 0.9121 & 0.9221 \\ \hline
+10 & 0.9123 & 0.9223 \\ \hline
+20 & 0.9207 & 0.9301 \\ \hline
+30 & 0.9213 & 0.9306 \\ \hline
+40 & 0.9218 & 0.9311 \\ \hline
+50 & 0.9210 & 0.9306 \\ \hline
+\end{tabular}
+\caption{Random Forest on Rice, max depth 15.}
+\end{table}
+
+\textbf{Neural Network.} We tried 8 settings: 4 architectures and 2 values of the regularization parameter $\lambda$. All networks use learning rate 0.5, 50 epochs and mini-batches of 32. The best setting (by F1) is one hidden layer with 16 neurons and $\lambda = 0$ (accuracy 0.9220, F1 0.9339).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+Hidden layers & Accuracy & F1-Score \\ \hline
+[4] & 0.9218 & 0.9337 \\ \hline
+[16] & 0.9220 & 0.9339 \\ \hline
+[8, 8] & 0.9218 & 0.9338 \\ \hline
+[16, 8] & 0.9239 & 0.9328 \\ \hline
+\end{tabular}
+\caption{Neural Network on Rice, $\lambda = 0$.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+Hidden layers & Accuracy & F1-Score \\ \hline
+[4] & 0.9147 & 0.9288 \\ \hline
+[16] & 0.9081 & 0.9239 \\ \hline
+[8, 8] & 0.9050 & 0.9217 \\ \hline
+[16, 8] & 0.9207 & 0.9319 \\ \hline
+\end{tabular}
+\caption{Neural Network on Rice, $\lambda = 0.1$.}
+\end{table}
+
+\textbf{Graphs.}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}
+  \includegraphics[width=\textwidth]{rf_rice.png}
+  \caption{Random Forest: performance vs.\ ntree.}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+  \includegraphics[width=\textwidth]{nn_rice.png}
+  \caption{Neural Network: cost $J$ vs.\ training set size.}
+\end{subfigure}
+\caption{Graphs for the best setting of each algorithm on Rice.}
+\end{figure}
+
+\textbf{Discussion.}
+\begin{itemize}
+  \item With 1 tree the forest is noisy. Adding trees averages out the noise, so performance rises quickly until about 20 trees and then stays flat.
+  \item Shallow trees (depth 5) beat deep trees (depth 15). Deep trees memorize the training data, which is overfitting.
+  \item For the network, $J$ drops quickly as more training data is used and flattens at about 640 instances, so more data would not help much.
+  \item $\lambda = 0$ worked best. Rice has many instances and only 7 features, so the network does not overfit and does not need regularization.
+  \item Both algorithms reach about 92--93\%, so the Rice features are simple enough for either one. The Random Forest is slightly better.
+\end{itemize}
+
+\subsection{Credit Approval Dataset}
+
+\textbf{Algorithms.} We again tested a Random Forest and a Neural Network. This dataset mixes numeric and categorical features. A Random Forest can split on categories directly. For the network, we one-hot encoded the categorical features (15 columns became 68 inputs) and scaled all inputs to the range 0--1.
+
+\textbf{Random Forest.} The best setting is max depth 5 with ntree = 50 (accuracy 0.8650, F1 0.8469).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+ntree & Accuracy & F1-Score \\ \hline
+1 & 0.7550 & 0.7172 \\ \hline
+5 & 0.8437 & 0.8193 \\ \hline
+10 & 0.8544 & 0.8296 \\ \hline
+20 & 0.8559 & 0.8339 \\ \hline
+30 & 0.8513 & 0.8306 \\ \hline
+40 & 0.8620 & 0.8431 \\ \hline
+50 & 0.8650 & 0.8469 \\ \hline
+\end{tabular}
+\caption{Random Forest on Credit, max depth 5.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+ntree & Accuracy & F1-Score \\ \hline
+1 & 0.7765 & 0.7385 \\ \hline
+5 & 0.8344 & 0.8073 \\ \hline
+10 & 0.8404 & 0.8101 \\ \hline
+20 & 0.8466 & 0.8197 \\ \hline
+30 & 0.8420 & 0.8150 \\ \hline
+40 & 0.8496 & 0.8289 \\ \hline
+50 & 0.8528 & 0.8320 \\ \hline
+\end{tabular}
+\caption{Random Forest on Credit, max depth 15.}
+\end{table}
+
+\textbf{Neural Network.} The best setting is hidden layers [16, 8] with $\lambda = 0.1$ (accuracy 0.8772, F1 0.8680).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+Hidden layers & Accuracy & F1-Score \\ \hline
+[4] & 0.8574 & 0.8447 \\ \hline
+[16] & 0.8634 & 0.8542 \\ \hline
+[8, 8] & 0.8681 & 0.8568 \\ \hline
+[16, 8] & 0.8558 & 0.8400 \\ \hline
+\end{tabular}
+\caption{Neural Network on Credit, $\lambda = 0$.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+Hidden layers & Accuracy & F1-Score \\ \hline
+[4] & 0.8619 & 0.8511 \\ \hline
+[16] & 0.8634 & 0.8596 \\ \hline
+[8, 8] & 0.8711 & 0.8619 \\ \hline
+[16, 8] & 0.8772 & 0.8680 \\ \hline
+\end{tabular}
+\caption{Neural Network on Credit, $\lambda = 0.1$.}
+\end{table}
+
+\textbf{Graphs.}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}
+  \includegraphics[width=\textwidth]{rf_credit.png}
+  \caption{Random Forest: performance vs.\ ntree.}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+  \includegraphics[width=\textwidth]{nn_credit.png}
+  \caption{Neural Network: cost $J$ vs.\ training set size.}
+\end{subfigure}
+\caption{Graphs for the best setting of each algorithm on Credit.}
+\end{figure}
+
+\textbf{Discussion.}
+\begin{itemize}
+  \item The Random Forest improves quickly up to about 10 trees and then keeps improving slowly.
+  \item Depth 5 again beat depth 15. This dataset is small (653 instances), so deep trees overfit.
+  \item The Neural Network was the best algorithm here. After one-hot encoding there are many inputs, and the network can combine them, while a tree splits on one feature at a time.
+  \item The largest network did best only with $\lambda = 0.1$. With few instances it overfits without regularization, so $\lambda$ helps.
+  \item $J$ stops improving at about 160 instances. The small rise at the end is noise from the small test fold.
+\end{itemize}
+
+\subsection{Summary of Results}
+
+Gray cells mark the best algorithm for each metric on each dataset.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+\hline
+ & \multicolumn{2}{c|}{Digits} & \multicolumn{2}{c|}{Parkinson's} & \multicolumn{2}{c|}{Rice} & \multicolumn{2}{c|}{Credit} \\ \hline
+ & Acc. & F1 & Acc. & F1 & Acc. & F1 & Acc. & F1 \\ \hline
+Random Forest  & -- & -- & -- & -- & \cellcolor{gray!40}0.9276 & \cellcolor{gray!40}0.9367 & 0.8650 & 0.8469 \\ \hline
+Neural Network & -- & -- & -- & -- & 0.9220 & 0.9339 & \cellcolor{gray!40}0.8772 & \cellcolor{gray!40}0.8680 \\ \hline
+\end{tabular}
+\caption{Final results (10-fold cross-validation). Digits and Parkinson's are filled in by the teammates.}
+\end{table}
+
+\end{document}
