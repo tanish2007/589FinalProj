@@ -1,0 +1,10 @@
+# Homework folders (graded work; keep out of the shared repo)
+HW*_CMPSCI_589_Fall2026_Supporting_Files/
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.ipynb_checkpoints/
+*.aux
+*.log
+*.out
