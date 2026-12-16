@@ -1,13 +1,6 @@
 import numpy as np
 
-# Code copied from the homework (HW1 knn.py, HW4 nn.py / data.py).
-# Changes needed for these datasets are marked with "CHANGED".
-
-
-# ---------------- data helpers (HW4 data.py) ----------------
-
 def normalize(X_train, X_test):
-    """Min-max scaling, using only the training data's min and max."""
     mins = X_train.min(axis=0)
     ranges = X_train.max(axis=0) - mins
     ranges[ranges == 0] = 1
@@ -18,7 +11,6 @@ def normalize(X_train, X_test):
 
 
 def stratified_folds(y, k):
-    """Splits the indices into k folds with the same class proportions."""
     labels = y.ravel()
     folds = [[] for _ in range(k)]
 
@@ -35,7 +27,6 @@ def stratified_folds(y, k):
 
 
 def compute_metrics(y_true, y_pred):
-    """Accuracy and F1 score (positive class is 1)."""
     y_true = y_true.ravel()
     y_pred = y_pred.ravel()
 
@@ -56,16 +47,12 @@ def compute_metrics(y_true, y_pred):
 
 
 def compute_metrics_multiclass(y_true, y_pred, classes):
-    """CHANGED (new): Digits has 10 classes, so F1 is the average of the
-    one-vs-rest F1 of every class (macro average). Same formula as above."""
     f1_scores = []
     for c in classes:
         _, f1 = compute_metrics((y_true == c).astype(int), (y_pred == c).astype(int))
         f1_scores.append(f1)
     return np.mean(y_true == y_pred), np.mean(f1_scores)
 
-
-# ---------------- k-NN (HW1 knn.py) ----------------
 
 def classify_point(X_train, y_train, point, k):
 
@@ -79,10 +66,6 @@ def classify_point(X_train, y_train, point, k):
 
     return max(count, key=count.get)
 
-
-# ---------------- neural network (HW4 nn.py) ----------------
-# thetas[l] holds the weights going into layer l+1: one row per neuron,
-# and the first column is the bias weight.
 
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
@@ -100,7 +83,6 @@ def init_weights(layers):
 
 
 def forward(thetas, X):
-    """Returns the network output and the input (with bias) of every layer."""
     a = X
     inputs = []
     for theta in thetas:
@@ -123,7 +105,6 @@ def cost(thetas, X, Y, lam):
 
 
 def backprop(thetas, X, Y, lam):
-    """Average regularized gradient of every theta matrix."""
     n = len(X)
     output, inputs = forward(thetas, X)
 
@@ -131,7 +112,7 @@ def backprop(thetas, X, Y, lam):
     grads = [None] * len(thetas)
     for l in range(len(thetas) - 1, -1, -1):
         penalty = lam * thetas[l]
-        penalty[:, 0] = 0  # the bias weights are not regularized
+        penalty[:, 0] = 0
         grads[l] = (delta.T @ inputs[l] + penalty) / n
 
         if l > 0:
@@ -141,7 +122,6 @@ def backprop(thetas, X, Y, lam):
 
 
 def train(layers, X, Y, lam, alpha, epochs, batch_size):
-    """Mini-batch gradient descent. One epoch = one pass over the data."""
     thetas = init_weights(layers)
     n = len(X)
 
@@ -149,7 +129,6 @@ def train(layers, X, Y, lam, alpha, epochs, batch_size):
         order = np.random.permutation(n)
         for start in range(0, n, batch_size):
             batch = order[start:start + batch_size]
-            # keeps the penalty the same size as in the full-data cost
             batch_lam = lam * len(batch) / n
             grads = backprop(thetas, X[batch], Y[batch], batch_lam)
             for l in range(len(thetas)):
@@ -160,5 +139,5 @@ def train(layers, X, Y, lam, alpha, epochs, batch_size):
 def predict(thetas, X):
     output, _ = forward(thetas, X)
     if output.shape[1] == 1:
-        return (output >= 0.5).astype(int)   # binary: same as the homework
-    return np.argmax(output, axis=1)         # CHANGED: one output neuron per class
+        return (output >= 0.5).astype(int)
+    return np.argmax(output, axis=1)

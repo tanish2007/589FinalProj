@@ -1,11 +1,3 @@
-"""Digits and Parkinson's experiments (k-NN and neural network).
-
-Run:  python src/run_experiments.py digits
-      python src/run_experiments.py parkinsons
-
-The structure follows HW4 experiments.py (grid -> best setting -> learning curve)
-and the k-NN graph follows HW1 knn.py (accuracy vs k with std error bars).
-"""
 import os
 import sys
 import numpy as np
@@ -18,7 +10,6 @@ K_FOLDS = 10
 ALPHA = 0.5
 K_VALUES = [1, 3, 5, 7, 9, 11, 15, 21, 31]
 
-# (hidden layers, lambda, alpha, epochs, batch size)
 NN_SETTINGS = {
     "digits": [
         ([16], 0.0, 0.5, 100, 32),
@@ -42,7 +33,6 @@ NN_SETTINGS = {
     ],
 }
 
-# sizes of the training sets used for the learning curve
 CURVE_SIZES = {
     "digits": [20, 50, 100, 200, 400, 800, 1200],
     "parkinsons": [5, 10, 20, 40, 80, 120, 160],
@@ -55,7 +45,7 @@ FIG_DIR = os.path.join(ROOT, "figures")
 
 def load_dataset(key):
     if key == "digits":
-        from sklearn import datasets  # only used to load the data
+        from sklearn import datasets
         X, y = datasets.load_digits(return_X_y=True)
         return X.astype(float), y.astype(int)
 
@@ -76,7 +66,7 @@ def metrics(y_true, y_pred, classes):
 
 
 def targets(y, classes):
-    """Network targets: one column for 2 classes (as in HW4), one-hot otherwise."""
+    
     if len(classes) == 2:
         return y.reshape(-1, 1)
     return np.eye(len(classes))[y]
@@ -129,8 +119,6 @@ def setting_name(s):
 
 
 def learning_curve(X, y, folds, classes, setting, key, repeats=3):
-    """Test-set J after training on n random training instances (HW4).
-    Uses fold 0 as the test set and averages over a few random subsets."""
     hidden, lam, alpha, epochs, batch_size = setting
     train_idx, test_idx = split(folds, 0)
 
@@ -187,7 +175,6 @@ if __name__ == "__main__":
     classes = np.unique(y)
     print(f"dataset: {DATASETS[key]} ({len(y)} instances, {X.shape[1]} attributes)")
 
-    # the same folds are used for every algorithm and setting
     folds = ml.stratified_folds(y, K_FOLDS)
 
     print("k-NN:")
